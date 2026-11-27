@@ -290,6 +290,12 @@
       void input.offsetWidth;
       input.classList.add("wrong");
       input.select();
+    } else if (secretWord === "tienesunmosquito") {
+      error.textContent = "PUTAAA (no, no es la contraseña)";
+      input.classList.remove("wrong");
+      void input.offsetWidth;
+      input.classList.add("wrong");
+      input.select();
     } else if (secretWord === MESSAGE_PASSWORD.toLowerCase()) {
       error.textContent = "PUTA TE QUIERO CONOCERR";
       input.classList.remove("wrong");
