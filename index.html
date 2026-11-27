@@ -257,6 +257,7 @@
 <script>
   // Cambia esta contraseña por la que quieras.
   const PASSWORD = "COMPOTAAAPUTA123";
+  const MESSAGE_PASSWORD = "PUTAPUTA";
 
   const intro = document.getElementById("intro");
   const form = document.getElementById("form");
@@ -269,6 +270,8 @@
 
   form.addEventListener("submit", (e) => {
     e.preventDefault();
+    const secretWord = input.value.trim().toLowerCase();
+
     if (input.value === PASSWORD) {
       error.textContent = "";
       // 1) La pantalla inicial se desvanece
@@ -281,8 +284,20 @@
         player.classList.add("show");
         audio.play().catch(() => {});
       }, 3000);
+    } else if (secretWord === "compota") {
+      error.textContent = "¿Era muy obvio el secreto no?";
+      input.classList.remove("wrong");
+      void input.offsetWidth;
+      input.classList.add("wrong");
+      input.select();
+    } else if (secretWord === MESSAGE_PASSWORD.toLowerCase()) {
+      error.textContent = "PUTA TE QUIERO CONOCERR";
+      input.classList.remove("wrong");
+      void input.offsetWidth;
+      input.classList.add("wrong");
+      input.select();
     } else {
-      error.textContent = "contraseña incorrecta";
+      error.textContent = "Contraseña Incorrecta";
       input.classList.remove("wrong");
       void input.offsetWidth; // reinicia la animación
       input.classList.add("wrong");
