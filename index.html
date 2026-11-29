@@ -29,6 +29,60 @@
     font-family: "PellitoScript", "Pellito", system-ui, sans-serif;
     overflow: hidden;
   }
+  body::before,
+  body::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+  }
+  body::before {
+    z-index: 20;
+    opacity: 0.58;
+    mix-blend-mode: overlay;
+    background-image:
+      url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.95'/%3E%3C/svg%3E"),
+      repeating-linear-gradient(to bottom, transparent 0 2px, rgba(0, 0, 0, 0.28) 2px 3px);
+    background-size: 180px 180px, auto;
+  }
+  body::after {
+    z-index: 19;
+    box-shadow: inset 0 0 14vmax rgba(0, 0, 0, 0.4);
+    background: linear-gradient(90deg, rgba(228, 70, 105, 0.08), transparent 14%, transparent 86%, rgba(65, 175, 205, 0.08));
+  }
+  .tracking-line {
+    position: fixed;
+    z-index: 21;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 34px;
+    opacity: 0.32;
+    pointer-events: none;
+    background: linear-gradient(to bottom, transparent, rgba(236, 222, 255, 0.18), rgba(224, 112, 165, 0.1), transparent);
+    animation: tracking 9s linear infinite;
+  }
+  .rec-overlay {
+    position: fixed;
+    z-index: 22;
+    top: max(18px, env(safe-area-inset-top));
+    left: max(20px, env(safe-area-inset-left));
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: rgba(255, 246, 238, 0.94);
+    font: 700 13px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+    text-shadow: 0 1px 5px #000, 1px 0 rgba(255, 70, 100, 0.65), -1px 0 rgba(70, 190, 220, 0.55);
+    pointer-events: none;
+  }
+  .rec-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #ff3b4e;
+    box-shadow: 0 0 10px rgba(255, 45, 70, 0.9);
+    animation: recBlink 1s steps(2, start) infinite;
+  }
   main {
     width: 100%;
     max-width: 420px;
@@ -46,6 +100,8 @@
   }
 
   h1 {
+    position: relative;
+    isolation: isolate;
     font-family: "Pellito", system-ui, sans-serif;
     font-size: clamp(3.5rem, 15vw, 6rem);
     font-weight: normal;
@@ -53,7 +109,24 @@
     letter-spacing: 0.04em;
     line-height: 1;
     text-shadow: 0 6px 18px rgba(0, 0, 0, 0.55), 0 2px 4px rgba(235, 214, 225, 0.28);
-    animation: float 6s ease-in-out infinite alternate;
+    animation: float 6s ease-in-out infinite alternate, qualityDrop 8s steps(1, end) infinite;
+  }
+  h1::before,
+  h1::after {
+    content: attr(data-text);
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    pointer-events: none;
+    mix-blend-mode: screen;
+  }
+  h1::before {
+    color: #ff526d;
+    animation: glitchRed 8s steps(1, end) infinite;
+  }
+  h1::after {
+    color: #62d9eb;
+    animation: glitchCyan 8s steps(1, end) infinite;
   }
 
   #box { margin-top: 36px; }
@@ -135,6 +208,74 @@
   }
   #loading.show .bar span { width: 100%; }
 
+  #choices,
+  #videoPlayer {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    box-sizing: border-box;
+    opacity: 0;
+    transform: scale(0.96);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+    pointer-events: none;
+  }
+  #choices.show,
+  #videoPlayer.show {
+    opacity: 1;
+    transform: scale(1);
+    pointer-events: auto;
+  }
+  #choices .inner,
+  #videoPlayer .inner {
+    width: 100%;
+    max-width: 420px;
+    text-align: center;
+    padding: 28px 24px 24px;
+    border: 1px solid rgba(255, 230, 218, 0.18);
+    border-radius: 28px;
+    background: linear-gradient(145deg, rgba(46, 35, 48, 0.92), rgba(20, 16, 22, 0.88));
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.48), inset 0 1px rgba(255, 255, 255, 0.08);
+  }
+  #choices h2,
+  #videoPlayer h2 {
+    font-family: "Pellito", sans-serif;
+    font-size: 2.2rem;
+    font-weight: normal;
+    margin: 0 0 20px;
+    text-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+  }
+  .choice-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+  }
+  #videoGate {
+    display: none;
+    margin-top: 20px;
+  }
+  #videoGate.open { display: block; }
+  #videoGate input { width: 100%; box-sizing: border-box; }
+  #videoError {
+    color: #e8b6c0;
+    font-size: 0.95rem;
+    min-height: 1.3em;
+    margin-top: 12px;
+  }
+  #video {
+    display: block;
+    width: 100%;
+    max-height: 60vh;
+    border-radius: 10px;
+    background: #090809;
+  }
+  #videoMessage {
+    color: #e8b6c0;
+    margin: 12px 0 0;
+  }
+
   /* Reproductor */
   #player {
     position: fixed;
@@ -206,6 +347,28 @@
     from { transform: translateY(0); }
     to { transform: translateY(-16px); }
   }
+  @keyframes qualityDrop {
+    0%, 82%, 90%, 100% { filter: none; opacity: 1; }
+    82.3% { filter: blur(1px) contrast(2.5) saturate(0.35); opacity: 0.72; }
+    83.2% { filter: none; opacity: 0.95; }
+    84.4% { filter: blur(0.7px) brightness(1.5) contrast(2); opacity: 0.78; }
+    85.3% { filter: none; opacity: 1; }
+    87% { filter: blur(1.2px) contrast(2.2) saturate(0.4); opacity: 0.8; }
+  }
+  @keyframes glitchRed {
+    0%, 82%, 90%, 100% { opacity: 0; transform: translateX(0); clip-path: inset(50% 0 50%); }
+    82.3% { opacity: 0.9; transform: translate(-5px, 1px); clip-path: inset(12% 0 74%); }
+    83.4% { opacity: 0.7; transform: translate(3px, -1px); clip-path: inset(67% 0 18%); }
+    85.2% { opacity: 0.85; transform: translate(-2px, 0); clip-path: inset(42% 0 45%); }
+    88.8% { opacity: 0.65; transform: translate(4px, 1px); clip-path: inset(24% 0 61%); }
+  }
+  @keyframes glitchCyan {
+    0%, 82.2%, 90%, 100% { opacity: 0; transform: translateX(0); clip-path: inset(50% 0 50%); }
+    82.8% { opacity: 0.85; transform: translate(5px, -1px); clip-path: inset(30% 0 52%); }
+    84.3% { opacity: 0.75; transform: translate(-3px, 1px); clip-path: inset(72% 0 9%); }
+    86.8% { opacity: 0.85; transform: translate(2px, 0); clip-path: inset(18% 0 70%); }
+    89% { opacity: 0.7; transform: translate(-4px, -1px); clip-path: inset(55% 0 25%); }
+  }
   @keyframes shake {
     0%, 100% { transform: translateX(0); }
     20% { transform: translateX(-8px); }
@@ -224,12 +387,26 @@
   @keyframes recordSpin {
     to { transform: rotate(360deg); }
   }
+  @keyframes tracking {
+    from { transform: translateY(-40px); }
+    to { transform: translateY(100vh); }
+  }
+  @keyframes recBlink {
+    to { opacity: 0.3; }
+  }
 </style>
 </head>
 <body>
 
+<div class="tracking-line" aria-hidden="true"></div>
+<div class="rec-overlay" aria-hidden="true">
+  <span class="rec-dot"></span>
+  <span>REC</span>
+  <span id="recTime">00:00:00</span>
+</div>
+
 <main id="intro">
-  <h1>COMPOTA</h1>
+  <h1 data-text="COMPOTA" aria-label="COMPOTA">COMPOTA</h1>
 
   <div id="box">
     <form id="form">
@@ -254,10 +431,35 @@
   </div>
 </div>
 
+<div id="choices">
+  <div class="inner">
+    <h2>¿Qué quieres hacer?</h2>
+    <div class="choice-buttons">
+      <button id="audioChoice" type="button">Escuchar canción</button>
+      <button id="videoChoice" type="button">Ver video</button>
+    </div>
+    <form id="videoGate">
+      <input id="videoPass" type="password" placeholder="Contraseña para el video" autocomplete="off" required>
+      <button type="submit">Desbloquear</button>
+      <div id="videoError" role="status" aria-live="polite"></div>
+    </form>
+  </div>
+</div>
+
+<div id="videoPlayer">
+  <div class="inner">
+    <h2>coNocerTe - Krnl (Unofficial Video)</h2>
+    <video id="video" controls playsinline src="coNocerTe - Krnl (Official Video) INCOMPLETE.mp4"></video>
+    <audio id="videoAudio" controls preload="auto" src="aY mi coRAzon FINALE.wav"></audio>
+    <p id="videoMessage" hidden>No se encontró video.mp4. Coloca el archivo de video junto a index.html con ese nombre.</p>
+  </div>
+</div>
+
 <script>
   // Cambia esta contraseña por la que quieras.
   const PASSWORD = "COMPOTAAAPUTA123";
   const MESSAGE_PASSWORD = "PUTAPUTA";
+  const VIDEO_PASSWORD = "SENTIMENTAL";
 
   const intro = document.getElementById("intro");
   const form = document.getElementById("form");   
@@ -267,6 +469,35 @@
   const player = document.getElementById("player");
   const audio = document.getElementById("audio");
   const record = document.getElementById("record");
+  const choices = document.getElementById("choices");
+  const videoPlayer = document.getElementById("videoPlayer");
+  const video = document.getElementById("video");
+  const videoAudio = document.getElementById("videoAudio");
+  const videoMessage = document.getElementById("videoMessage");
+  const videoChoice = document.getElementById("videoChoice");
+  const audioChoice = document.getElementById("audioChoice");
+  const videoGate = document.getElementById("videoGate");
+  const videoPass = document.getElementById("videoPass");
+  const videoError = document.getElementById("videoError");
+  const recTime = document.getElementById("recTime");
+  const recStartedAt = Date.now();
+
+  setInterval(() => {
+    const elapsed = Math.floor((Date.now() - recStartedAt) / 1000);
+    const hours = String(Math.floor(elapsed / 3600)).padStart(2, "0");
+    const minutes = String(Math.floor((elapsed % 3600) / 60)).padStart(2, "0");
+    const seconds = String(elapsed % 60).padStart(2, "0");
+    recTime.textContent = `${hours}:${minutes}:${seconds}`;
+  }, 1000);
+
+  function showLoadingThen(screen, onShow) {
+    setTimeout(() => loading.classList.add("show"), 500);
+    setTimeout(() => {
+      loading.classList.remove("show");
+      screen.classList.add("show");
+      if (onShow) onShow();
+    }, 3000);
+  }
 
   form.addEventListener("submit", (e) => {
     e.preventDefault();
@@ -274,16 +505,8 @@
 
     if (input.value === PASSWORD) {
       error.textContent = "";
-      // 1) La pantalla inicial se desvanece
       intro.classList.add("leaving");
-      // 2) Aparece la carga con la banana
-      setTimeout(() => loading.classList.add("show"), 500);
-      // 3) Se desvanece la carga y aparece el reproductor
-      setTimeout(() => {
-        loading.classList.remove("show");
-        player.classList.add("show");
-        audio.play().catch(() => {});
-      }, 3000);
+      showLoadingThen(choices);
     } else if (secretWord === "compota") {
       error.textContent = "¿Era muy obvio el secreto no?";
       input.classList.remove("wrong");
@@ -313,6 +536,50 @@
 
   input.addEventListener("input", () => {
     input.classList.remove("wrong");
+  });
+
+  audioChoice.addEventListener("click", () => {
+    choices.classList.remove("show");
+    player.classList.add("show");
+    audio.play().catch(() => {});
+  });
+
+  videoChoice.addEventListener("click", () => {
+    videoGate.classList.add("open");
+    videoPass.focus();
+  });
+
+  videoGate.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (videoPass.value.trim().toUpperCase() !== VIDEO_PASSWORD) {
+      videoError.textContent = "Contraseña incorrecta";
+      videoPass.select();
+      return;
+    }
+
+    videoError.textContent = "";
+    choices.classList.remove("show");
+    showLoadingThen(videoPlayer);
+  });
+
+  video.addEventListener("play", () => {
+    video.muted = true;
+    videoAudio.currentTime = video.currentTime;
+    videoAudio.play().catch(() => {});
+  });
+  video.addEventListener("pause", () => videoAudio.pause());
+  video.addEventListener("seeking", () => {
+    videoAudio.currentTime = video.currentTime;
+  });
+  video.addEventListener("timeupdate", () => {
+    if (Math.abs(videoAudio.currentTime - video.currentTime) > 0.5) {
+      videoAudio.currentTime = video.currentTime;
+    }
+  });
+  video.addEventListener("ended", () => videoAudio.pause());
+
+  video.addEventListener("error", () => {
+    videoMessage.hidden = false;
   });
 
   audio.addEventListener("play", () => record.classList.add("spinning"));
