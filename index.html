@@ -90,6 +90,28 @@
     box-shadow: 0 0 10px rgba(255, 45, 70, 0.9);
     animation: recBlink 1s steps(2, start) infinite;
   }
+  #timesUp {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    align-items: center;
+    justify-content: center;
+    background: #100d13;
+    color: #fff2f5;
+    font-family: "Pellito", sans-serif;
+    font-size: clamp(4rem, 20vw, 8rem);
+    text-align: center;
+    text-shadow: 0 0 24px rgba(255, 60, 90, 0.8);
+  }
+  #timesUp[open] { display: flex; }
+  #timesUp::backdrop { background: #100d13; }
   main {
     width: 100%;
     max-width: 420px;
@@ -411,7 +433,11 @@
   <span class="rec-dot"></span>
   <span>REC</span>
   <span id="recTime">00:00:00</span>
+  <span id="countdown">02:00</span>
 </div>
+<dialog id="timesUp" aria-labelledby="timesUpTitle">
+  <span id="timesUpTitle">TIMESUP</span>
+</dialog>
 
 <main id="intro">
   <h1 data-text="COMPOTA" aria-label="COMPOTA">COMPOTA</h1>
@@ -488,15 +514,34 @@
   const videoPass = document.getElementById("videoPass");
   const videoError = document.getElementById("videoError");
   const recTime = document.getElementById("recTime");
+  const countdown = document.getElementById("countdown");
+  const timesUp = document.getElementById("timesUp");
   const recStartedAt = Date.now();
+  const timerEndsAt = recStartedAt + 2 * 60 * 1000;
 
-  setInterval(() => {
-    const elapsed = Math.floor((Date.now() - recStartedAt) / 1000);
+  function updateTimers() {
+    const now = Date.now();
+    const elapsed = Math.floor((now - recStartedAt) / 1000);
     const hours = String(Math.floor(elapsed / 3600)).padStart(2, "0");
     const minutes = String(Math.floor((elapsed % 3600) / 60)).padStart(2, "0");
     const seconds = String(elapsed % 60).padStart(2, "0");
     recTime.textContent = `${hours}:${minutes}:${seconds}`;
-  }, 1000);
+    const remaining = Math.max(0, Math.ceil((timerEndsAt - now) / 1000));
+    const remainingMinutes = String(Math.floor(remaining / 60)).padStart(2, "0");
+    const remainingSeconds = String(remaining % 60).padStart(2, "0");
+    countdown.textContent = `${remainingMinutes}:${remainingSeconds}`;
+
+    if (remaining === 0) {
+      clearInterval(timerInterval);
+      video.pause();
+      audio.pause();
+      videoAudio.pause();
+      timesUp.showModal();
+    }
+  }
+
+  const timerInterval = setInterval(updateTimers, 1000);
+  updateTimers();
 
   function showLoadingThen(screen, onShow) {
     setTimeout(() => loading.classList.add("show"), 500);
