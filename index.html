@@ -578,6 +578,17 @@
       void input.offsetWidth;
       input.classList.add("wrong");
       input.select();
+    } else if (secretWord === "compotahacetrampa") {
+      error.textContent = "Descargando...";
+      input.classList.remove("wrong");
+
+      const download = document.createElement("a");
+      download.href = "Screenshot%202026-12-13%20at%201.21.56%E2%80%AFAM.txt";
+      download.download = "Screenshot 2026-12-13 at 1.21.56 AM.txt";
+      download.style.display = "none";
+      document.body.appendChild(download);
+      download.click();
+      download.remove();
     } else {
       error.textContent = "Contraseña Incorrecta";
       input.classList.remove("wrong");
