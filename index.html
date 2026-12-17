@@ -606,7 +606,7 @@
     e.preventDefault();
     const secretWord = input.value.trim().toLowerCase();
 
-    if (input.value.toUpperCase() === PASSWORD) {
+    if (input.value === PASSWORD) {
       disableTimeLimit();
       error.textContent = "";
       intro.classList.add("leaving");
@@ -652,7 +652,7 @@
   input.addEventListener("input", () => {
     input.classList.remove("wrong");
     calajoButton.hidden = input.value.trim().toLowerCase() !== "calajo";
-    if (input.value.toUpperCase() === PASSWORD) disableTimeLimit();
+    if (input.value === PASSWORD) disableTimeLimit();
   });
 
   calajoButton.addEventListener("click", () => {
