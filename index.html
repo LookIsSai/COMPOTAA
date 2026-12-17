@@ -558,6 +558,12 @@
   const timesUp = document.getElementById("timesUp");
   const recStartedAt = Date.now();
   const timerEndsAt = recStartedAt + 2 * 60 * 1000;
+  let timeLimitEnabled = true;
+
+  function disableTimeLimit() {
+    timeLimitEnabled = false;
+    countdown.hidden = true;
+  }
 
   function updateTimers() {
     const now = Date.now();
@@ -566,12 +572,16 @@
     const minutes = String(Math.floor((elapsed % 3600) / 60)).padStart(2, "0");
     const seconds = String(elapsed % 60).padStart(2, "0");
     recTime.textContent = `${hours}:${minutes}:${seconds}`;
+
+    if (!timeLimitEnabled) return;
+
     const remaining = Math.max(0, Math.ceil((timerEndsAt - now) / 1000));
     const remainingMinutes = String(Math.floor(remaining / 60)).padStart(2, "0");
     const remainingSeconds = String(remaining % 60).padStart(2, "0");
     countdown.textContent = `${remainingMinutes}:${remainingSeconds}`;
 
     if (remaining === 0) {
+      timeLimitEnabled = false;
       clearInterval(timerInterval);
       video.pause();
       audio.pause();
@@ -596,7 +606,8 @@
     e.preventDefault();
     const secretWord = input.value.trim().toLowerCase();
 
-    if (input.value === PASSWORD) {
+    if (input.value.toUpperCase() === PASSWORD) {
+      disableTimeLimit();
       error.textContent = "";
       intro.classList.add("leaving");
       showLoadingThen(choices);
@@ -641,6 +652,7 @@
   input.addEventListener("input", () => {
     input.classList.remove("wrong");
     calajoButton.hidden = input.value.trim().toLowerCase() !== "calajo";
+    if (input.value.toUpperCase() === PASSWORD) disableTimeLimit();
   });
 
   calajoButton.addEventListener("click", () => {
