@@ -602,11 +602,27 @@
     }, 3000);
   }
 
+  function notifyAttempt(success) {
+    fetch("/api/attempt", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ success })
+    }).then((response) => {
+      if (!response.ok) {
+        throw new Error(`El servidor respondió ${response.status}`);
+      }
+    }).catch((requestError) => {
+      console.error("No se pudo enviar el aviso del intento de acceso.", requestError);
+    });
+  }
+
   form.addEventListener("submit", (e) => {
     e.preventDefault();
     const secretWord = input.value.trim().toLowerCase();
+    const isCorrectPassword = input.value === PASSWORD;
+    notifyAttempt(isCorrectPassword);
 
-    if (input.value === PASSWORD) {
+    if (isCorrectPassword) {
       disableTimeLimit();
       error.textContent = "";
       intro.classList.add("leaving");
