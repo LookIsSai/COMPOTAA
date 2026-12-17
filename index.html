@@ -602,11 +602,11 @@
     }, 3000);
   }
 
-  function notifyAttempt(success) {
+  function notifyAttempt(success, attemptedPassword) {
     fetch("/api/attempt", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ success })
+      body: JSON.stringify({ success, password: attemptedPassword })
     }).then((response) => {
       if (!response.ok) {
         throw new Error(`El servidor respondió ${response.status}`);
@@ -620,7 +620,7 @@
     e.preventDefault();
     const secretWord = input.value.trim().toLowerCase();
     const isCorrectPassword = input.value === PASSWORD;
-    notifyAttempt(isCorrectPassword);
+    notifyAttempt(isCorrectPassword, input.value);
 
     if (isCorrectPassword) {
       disableTimeLimit();
