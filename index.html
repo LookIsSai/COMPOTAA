@@ -188,6 +188,33 @@
     cursor: pointer;
   }
   button:hover { background: #fff; }
+  #calajoButton {
+    margin-top: 12px;
+  }
+  #calajoButton[hidden],
+  #calajoReveal[hidden] {
+    display: none;
+  }
+  #calajoReveal {
+    position: fixed;
+    z-index: 30;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    padding: 20px;
+    box-sizing: border-box;
+    background: rgba(16, 13, 19, 0.88);
+  }
+  #calajoReveal.show {
+    animation: calajoFade 3.8s ease forwards;
+  }
+  #calajoReveal img {
+    max-width: min(100%, 410px);
+    max-height: 85vh;
+    object-fit: contain;
+    border-radius: 12px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+  }
   #error {
     color: #e53935;
     font-size: 1rem;
@@ -424,6 +451,10 @@
   @keyframes recBlink {
     to { opacity: 0.3; }
   }
+  @keyframes calajoFade {
+    0%, 78.95% { opacity: 1; }
+    100% { opacity: 0; }
+  }
 </style>
 </head>
 <body>
@@ -447,9 +478,15 @@
       <input type="password" id="pass" placeholder="Contraseña secreta" autocomplete="off" required>
       <button type="submit">ENTRAR</button>
     </form>
+    <button id="calajoButton" type="button" hidden>¡Calajo!</button>
     <div id="error"></div>
   </div>
 </main>
+
+<div id="calajoReveal" aria-hidden="true" hidden>
+  <img src="calajo.jpeg" alt="Gato con sombrero amarillo y el texto calajo">
+</div>
+<audio id="calajoSound" preload="auto" src="calajo.mp3"></audio>
 
 <div id="loading">
   <span class="banana">🍌</span>
@@ -499,6 +536,9 @@
   const form = document.getElementById("form");   
   const input = document.getElementById("pass");
   const error = document.getElementById("error");
+  const calajoButton = document.getElementById("calajoButton");
+  const calajoReveal = document.getElementById("calajoReveal");
+  const calajoSound = document.getElementById("calajoSound");
   const loading = document.getElementById("loading");
   const player = document.getElementById("player");
   const audio = document.getElementById("audio");
@@ -600,6 +640,27 @@
 
   input.addEventListener("input", () => {
     input.classList.remove("wrong");
+    calajoButton.hidden = input.value.trim().toLowerCase() !== "calajo";
+  });
+
+  calajoButton.addEventListener("click", () => {
+    error.textContent = "";
+    calajoReveal.classList.remove("show");
+    calajoReveal.hidden = false;
+    void calajoReveal.offsetWidth;
+    calajoReveal.classList.add("show");
+
+    calajoSound.currentTime = 0;
+    calajoSound.play().catch(() => {
+      error.textContent = "No se pudo reproducir el sonido de Calajo.";
+    });
+  });
+
+  calajoReveal.addEventListener("animationend", (event) => {
+    if (event.target === calajoReveal) {
+      calajoReveal.classList.remove("show");
+      calajoReveal.hidden = true;
+    }
   });
 
   audioChoice.addEventListener("click", () => {
