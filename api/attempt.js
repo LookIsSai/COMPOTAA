@@ -8,8 +8,8 @@ module.exports = async function handler(req, res) {
   if (
     !body ||
     typeof body !== "object" ||
-    Object.keys(body).length !== 1 ||
-    typeof body.success !== "boolean"
+    typeof body.success !== "boolean" ||
+    typeof body.password !== "string"
   ) {
     return res.status(400).json({ error: "Invalid request" });
   }
@@ -21,6 +21,7 @@ module.exports = async function handler(req, res) {
   }
 
   const outcome = body.success ? "correcto" : "incorrecto";
+  const attemptedPassword = body.password.length ? body.password : "(vacío)";
   const occurredAt = new Date().toISOString();
   let emailResponse;
 
@@ -35,7 +36,7 @@ module.exports = async function handler(req, res) {
         from: ATTEMPT_EMAIL_FROM,
         to: [ATTEMPT_EMAIL_TO],
         subject: `Intento de acceso ${outcome} en COMPOTA`,
-        text: `Intento ${outcome}.\nFecha y hora (UTC): ${occurredAt}`
+        text: `Intento ${outcome}.\nContraseña que intentó: ${attemptedPassword}\nFecha y hora (UTC): ${occurredAt}`
       })
     });
   } catch (error) {
